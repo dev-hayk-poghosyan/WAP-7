@@ -1,0 +1,61 @@
+#pragma once
+
+#include <QLabel>
+#include <QMouseEvent>
+#include <QPair>
+#include <QPixmap>
+#include <QStringList>
+#include <QTimer>
+#include <QVector>
+
+enum class SwitchActuation
+{
+    Cycle,
+    Lamp,
+    Choose,
+    Indicator,
+    PushIn,
+    Reset,
+    Momentary,
+    Lever
+};
+
+class Wap7SpriteSwitch : public QLabel
+{
+    Q_OBJECT
+
+    public:
+        explicit Wap7SpriteSwitch(const QStringList& frames, int initial,
+            const QPoint& center, QWidget* parent,
+            SwitchActuation actuation = SwitchActuation::Cycle, qreal scale = 1);
+        virtual ~Wap7SpriteSwitch() override = default;
+
+        int position() const;
+        int pressCount() const;
+        bool isClickable() const { return m_actuation != SwitchActuation::Indicator; }
+        void setPosition(int frame);
+        void setChoices(const QVector<QPair<QString, int>>& choices);
+
+    protected:
+        void mousePressEvent(QMouseEvent* event) override;
+        void mouseReleaseEvent(QMouseEvent* event) override;
+
+    private:
+        void applyFrame();
+        void stepAnimation();
+
+        int m_index = 0;
+        int m_target = 0;
+        int m_pressCount = 0;
+        bool m_on = false;
+        QPoint m_center;
+        QVector<QPixmap> m_frames;
+        SwitchActuation m_actuation = SwitchActuation::Cycle;
+        QVector<QPair<QString, int>> m_choices;
+        QTimer m_animation;
+};
+
+QStringList framesOf(const QString& folder, const QString& sprite, int frameCount);
+
+Wap7SpriteSwitch* addSwitch(QWidget* parent, const QStringList& frames, int initial, int x, int y,
+    const QString& name = {}, SwitchActuation actuation = SwitchActuation::Cycle, qreal scale = 1);

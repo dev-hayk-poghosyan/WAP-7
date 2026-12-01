@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Config>
+    <FS>
+        <Geometry left="0" top="0"/>
+        <Debug>False</Debug>
+        <TopMost>False</TopMost>
+        <!-- CCB or E70. Selects the pneumatic panel, the background and the packet block. -->
+        <BrakeSystem>CCB</BrakeSystem>
+        <Network>
+            <BindAddr>tcp://127.0.0.1:12282</BindAddr>
+        </Network>
+    </FS>
+</Config>
