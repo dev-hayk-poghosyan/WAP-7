@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Wap7SpriteSwitch.h"
+
 #include <QPoint>
 #include <QWidget>
 
@@ -13,7 +15,7 @@ class Wap7PneumoPanel : public QWidget
         void setPressure(double value);
 
     private:
-        void place(const char *name, const QString& sprite, const QPoint& topLeft,
+        Wap7SpriteSwitch* place(const char *name, const QString& sprite, const QPoint& topLeft,
                 int frameCount = 2, int initial = 0);
 
         Wap7Needle* m_needle = nullptr;
