@@ -23,8 +23,6 @@ enum class SwitchActuation
 // Click sounds, taken from the Class80 and Class158 fault stations.
 inline const QString kSoundBreaker = QStringLiteral(":/Wap7/fs/sounds/Breaker.wav");
 inline const QString kSoundRotary = QStringLiteral(":/Wap7/fs/sounds/Rotary.wav");
-inline const QString kSoundCockOpen = QStringLiteral(":/Wap7/fs/sounds/CockOpen.wav");
-inline const QString kSoundCockClose = QStringLiteral(":/Wap7/fs/sounds/CockClose.wav");
 inline const QString kSoundKeyTurn = QStringLiteral(":/Wap7/fs/sounds/KeyTurn.wav");
 inline const QString kSoundButtonPress = QStringLiteral(":/Wap7/fs/sounds/ButtonPress.wav");
 inline const QString kSoundButtonRelease = QStringLiteral(":/Wap7/fs/sounds/ButtonRelease.wav");
