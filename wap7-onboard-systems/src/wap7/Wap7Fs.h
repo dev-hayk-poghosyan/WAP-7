@@ -50,6 +50,7 @@ class Wap7Fs : public QFrame
         void createServer();
         void reportStationState();
         void handleIncomingPackageFromSim(const proto::wap7::fs::FaultStationIncomingMessage& msg);
+        void setSwitchFromSim(QWidget* panel, const char* name, int position);
 
         Ui::Wap7Fs ui;
         std::shared_ptr<Wap7Configuration const> m_staticConfig;
@@ -69,4 +70,6 @@ class Wap7Fs : public QFrame
         Wap7StatusSprite* m_machineRoomBlower[2] = {};
         // One VCB drawn on both views: right view, left view.
         Wap7StatusSprite* m_vcb[2] = {};
+        // The last cabinet control positions received from the simulator, by name; cleared on disconnect.
+        QHash<QString, int> m_switchesFromSim;
 };
