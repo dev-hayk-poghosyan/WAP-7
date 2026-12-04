@@ -1,4 +1,4 @@
-"""Передатчик в станцию неисправностей WAP-7: манометры, лампы E-70, пантографы.
+"""Передатчик в станцию неисправностей WAG-9: манометры, лампы E-70, пантографы.
 
 Заменяет симулятор: раз в 100 мс шлёт TrainSimToFaultStationMessage
 с FaultStationIncomingMessage внутри. Давление в кгс/см², шкала 0..10.
@@ -14,7 +14,7 @@
 как симулятор: читает исходящие пакеты станции, и когда растёт счётчик
 нажатий, ставит контактору «замкнут», снимает OCR «сработало», а Reset
 пожарного блока гасит Alarm Smoke 1 и 2. Галочкой внизу это выключается. --sweep качает обе стрелки, зажигает
-лампы по очереди и поднимает-опускает пантографы. Окно wap7_fs должно быть уже запущено. Приёмник
+лампы по очереди и поднимает-опускает пантографы. Окно wag9_fs должно быть уже запущено. Приёмник
 fs_receive_from_server.py можно держать открытым одновременно: станция
 отвечает первому клиенту, а пакеты принимает от всех.
 """
@@ -117,22 +117,27 @@ def encode_bool(number, value):
 
 
 def build_packet(state):
-    """state: ключ из GAUGES/LEDS/PANTOGRAPHS -> значение. None или нет ключа — поле не шлём."""
-    incoming = b""
+    """state: ключ из GAUGES/LEDS/PANTOGRAPHS -> значение. None или нет ключа — поле не шлём.
+
+    Поля идут по возрастанию номера, как их пишет C++ у симулятора: тогда байты
+    полного пакета стоят на тех же местах, что в карте из USER_DOC.md.
+    """
+    fields = {}
     for number, key, _ in GAUGES:
         if state.get(key) is not None:
-            incoming += encode_double(number, state[key])
+            fields[number] = encode_double(number, state[key])
     for number, key, _ in LEDS + PANTOGRAPHS:
         if state.get(key) is not None:
-            incoming += encode_bool(number, state[key])
+            fields[number] = encode_bool(number, state[key])
     for number, key, _, _, _ in SB1_STATES:
         if state.get(key) is not None:
-            incoming += encode_bool(number, state[key])
+            fields[number] = encode_bool(number, state[key])
     for number, key, _ in BLOWERS:
         if state.get(key) is not None:
-            incoming += encode_bool(number, state[key])     # enum and bool are both varints
+            fields[number] = encode_bool(number, state[key])     # enum and bool are both varints
     if state.get("vcb_failure") is not None:
-        incoming += encode_bool(VCB_FAILURE_FIELD, state["vcb_failure"])
+        fields[VCB_FAILURE_FIELD] = encode_bool(VCB_FAILURE_FIELD, state["vcb_failure"])
+    incoming = b"".join(fields[number] for number in sorted(fields))
     return encode_bytes(1, b"WAP7") + encode_bytes(2, incoming)
 
 
@@ -175,7 +180,7 @@ def run_sender(address, values, stop, on_status, on_outgoing=None):
     try:
         client.connect(address, timeout=0.02)
     except (ConnectionError, OSError, PeerTimeout) as error:
-        raise RuntimeError(f"окно wap7_fs не слушает {address}") from error
+        raise RuntimeError(f"окно wag9_fs не слушает {address}") from error
 
     on_status(f"шлю в {address}")
     try:
@@ -210,7 +215,7 @@ class SenderWindow:
         self._counters = None       # only the sender thread touches it
 
         self._root = tk.Tk()
-        self._root.title("WAP-7 FS: в станцию")
+        self._root.title("WAG-9 FS: в станцию")
         self._root.resizable(False, False)
         self._status = tk.StringVar(value=f"подключаюсь к {address}")
         ttk.Label(self._root, textvariable=self._status, padding=(8, 6)).grid(
@@ -390,7 +395,7 @@ class SenderWindow:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Передатчик манометров, ламп и пантографов в WAP-7 FS")
+    parser = argparse.ArgumentParser(description="Передатчик манометров, ламп и пантографов в WAG-9 FS")
     parser.add_argument("--addr", default=ADDRESS)
     parser.add_argument("--ccb", type=float, help="давление CCB, кгс/см²")
     parser.add_argument("--e70", type=float, help="давление E-70, кгс/см²")
