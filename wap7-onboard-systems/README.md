@@ -140,13 +140,12 @@ place("ul_coc", "SwitchBlack2", {683, 136}, 2, 1);   // name, sprite, position, 
 | --- | --- | --- |
 | Автоматы шкафов | `Breaker.wav` | Class80 `hitachi/sounds/switch.wav` |
 | Переключатели 152, 154, 160, 237, SIMULATION, PAN-SEL-SW, PASS/GOODS, G/P | `Rotary.wav` | Class158 `22/Rotary_switch.wav` |
-| Краны CCB и E-70 | `CockOpen.wav` / `CockClose.wav` | Class158 `1/cock_open.wav`, `cock_close.wav` |
-| Ключи PANS COC, PANTOG | `KeyTurn.wav` | Class158 `20/key_turn.wav` |
+| Краны CCB и E-70, ключи PANS COC, PANTOG | `KeyTurn.wav` | Class158 `20/key_turn.wav` |
 | Кнопка CONFIGURATION, контакторы, Reset пожарного блока | `ButtonPress.wav`, при отпускании `ButtonRelease.wav` | Class158 `10/` |
 | 78 OCR | `Microswitch.wav` | Class158 `21/microswitch.wav` |
 | ISOLATING HANDLE | `HandlePull.wav` вверх, `HandlePush.wav` вниз | Class158 `3/` |
 
-`setSounds(list)` задаёт звук клика, который ставит орган на кадр N: `list[N]`, а если список короче, то последний. Одного звука хватает на все кадры. Кранам передаётся пара по их кадру ON, например `{kSoundCockClose, kSoundCockOpen}`, если ON — второй кадр. `setReleaseSound` — звук отпускания кнопки. Звук играет только от клика: положения, пришедшие от симулятора через `setPosition`, звука не дают, иначе пакеты раз в 100 мс трещали бы. Брались только 16-битные WAV: 32-битные `QSound` может не проиграть.
+`setSounds(list)` задаёт звук клика, который ставит орган на кадр N: `list[N]`, а если список короче, то последний. Одного звука хватает на все кадры. `setReleaseSound` — звук отпускания кнопки. Звук играет только от клика: положения, пришедшие от симулятора через `setPosition`, звука не дают, иначе пакеты раз в 100 мс трещали бы. Брались только 16-битные WAV: 32-битные `QSound` может не проиграть.
 
 ## Шкафы
 
@@ -263,6 +262,8 @@ VCB: без ошибки накладки нет; при `vcb_failure = true` к
 
 `hintsButton` показывает и прячет `QLabel` `hint_*` с подписями PT, SB1, HB1, SB2, HB2. У подписей стоит `WA_TransparentForMouseEvents`, поэтому клик по надписи проходит в зону под ней. Если открыт попап, он остаётся поверх подписей.
 
+**Органы шкафов от симулятора.** Все 54 автомата шкафов (поля 26–79, `true` = включён) и шесть органов SB1 (поля 80–85: переключатели 152, 154, 160, 237 с теми же enum, что в исходящем `Sb1`, SIMULATION и лампа кнопки CONFIGURATION) приходят во входящем сообщении и уходят в исходящем, как раньше. `handleIncomingPackageFromSim` передаёт каждый в `setSwitchFromSim` (положение = кадр, у кнопки с лампой 1 = горит), а тот ставит его, только если значение отличается от прошлого пришедшего (`m_switchesFromSim`). Первое значение ставится всегда: так симулятор задаёт начальное положение, а сменой значения выбивает или включает автомат. Клик обучаемого не отскакивает от старого значения в следующих пакетах. На `disconnected` память очищается.
+
 ## Связь с симулятором
 
 `Wap7FsServer` — ZMQ-сокет `SERVER` на адресе из `Wap7.xml`. Клиентом первым подключается симулятор. Пока клиента нет, исходящие пакеты не отправляются.
@@ -297,6 +298,9 @@ message FaultStationIncomingMessage
     optional bool fire_fault = 23;
     optional bool fire_alarm_smoke_1 = 24;
     optional bool fire_alarm_smoke_2 = 25;
+    // 26–79: optional bool <breaker> — every SB1, HB1, SB2 and HB2 circuit breaker,
+    // named as in the outgoing Sb1/Hb1/Sb2/Hb2, true = ON.
+    // 80–85: SB1 selectors 152, 154, 160, 237 (enums as in Sb1), sb1_simulation, sb1_configuration_button.
 }
 ```
 
