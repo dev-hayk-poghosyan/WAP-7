@@ -28,7 +28,7 @@ cmake --build wap7-build --config Debug --target wap7_fs
 | `ui/Wap7Fs.ui` | Разметка главного окна |
 | `res/Wap7.qrc` и `res/fs/` | Картинки, которые попадают в exe |
 | `data/Wap7.xml` | Положение окна и адрес ZMQ |
-| `src/neokon-shared/proto/Wap7FaultStation.proto` | Сообщения WAP-7 |
+| `src/neokon-shared/proto/WagWapFaultStation.proto` | Сообщения ФС, общий файл WAG-9 и WAP-7 |
 | `tools/` | Тестеры на Python вместо симулятора |
 | `translations/` | `app_en.ts`, `app_ru.ts`, `app_lv.ts`. Без них цель `CompileTranslations` не собирается |
 
@@ -316,7 +316,7 @@ wrapper.set_from_fault_station_bytes(msg.SerializeAsString());
 
 Если от симулятора 10 секунд нет пакетов, сервер забывает `routingId` и шлёт `disconnected`.
 
-Пакет `proto.wap7.fs` в C++ называется `proto::wap7::fs`. Значения enum в proto3 живут в области пакета, поэтому у них префикс типа: `SELECTOR_152_O`, `SELECTOR_154_I_PLUS_II`.
+Пакет `proto.wagwap.faultstation` в C++ называется `proto::wagwap::faultstation`. Файл и пакет общие с WAG-9: proto в обоих проектах одинаковый, локомотив различает только `vehicle_number` в обёртке. Значения enum в proto3 живут в области пакета, поэтому у них префикс типа: `SELECTOR_152_O`, `SELECTOR_154_I_PLUS_II`.
 
 ## Тестеры
 
