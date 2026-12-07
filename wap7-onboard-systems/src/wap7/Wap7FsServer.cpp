@@ -31,7 +31,7 @@ Wap7FsServer::Wap7FsServer(std::string const& serverBindPoint, QObject* parent)
 }
 
 bool
-Wap7FsServer::sendMessage(const proto::wap7::fs::FaultStationOutgoingMessage& msg)
+Wap7FsServer::sendMessage(const proto::wagwap::faultstation::FaultStationOutgoingMessage& msg)
 {
     if (m_routingId == 0)
     {
@@ -68,7 +68,7 @@ Wap7FsServer::sendMessage(const proto::wap7::fs::FaultStationOutgoingMessage& ms
 }
 
 bool
-Wap7FsServer::sendMessages(const std::vector<proto::wap7::fs::FaultStationOutgoingMessage>& messages)
+Wap7FsServer::sendMessages(const std::vector<proto::wagwap::faultstation::FaultStationOutgoingMessage>& messages)
 {
     if (m_routingId == 0)
     {
@@ -138,7 +138,7 @@ Wap7FsServer::processIncomingMessage(zmq::message_t const& zmqMsg, uint32_t rout
     if (wrapper.ParseFromArray(zmqMsg.data(), zmqMsg.size())
         && !wrapper.to_fault_station_bytes().empty())
     {
-        proto::wap7::fs::FaultStationIncomingMessage msg;
+        proto::wagwap::faultstation::FaultStationIncomingMessage msg;
         if (msg.ParseFromString(wrapper.to_fault_station_bytes()))
         {
             emit messageReceived(msg);
